@@ -1,4 +1,5 @@
-﻿using SharedKernel;
+﻿using FluentResults;
+using SharedKernel;
 
 namespace Whenio.Domain;
 
@@ -9,7 +10,7 @@ public sealed class Match : Entity
     
     private Match() {}
 
-    public static Match Create(Guid playerId, int score)
+    public static Result<Match> Create(Guid playerId, int score)
     {
         return new Match
         {
