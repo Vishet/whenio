@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="SharedKernel/SharedKernel.csproj" />
-  <Project Path="Whenio.Domain/Whenio.Domain.csproj" />
-</Solution>
