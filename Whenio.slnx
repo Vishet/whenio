@@ -1,7 +1,8 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SharedKernel/SharedKernel.csproj" />
+    <Project Path="src/SharedKernel.Application/SharedKernel.Application.csproj" />
     <Project Path="src/Whenio.Domain/Whenio.Domain.csproj" />
+    <Project Path="src\SharedKernel.Domain\SharedKernel.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Whenio.UnitTests/Whenio.UnitTests.csproj" />
