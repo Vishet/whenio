@@ -95,19 +95,25 @@ internal static partial class LoggingDecorator
     private static string GetErrorMessage(IReadOnlyList<IError> rawErrors)
     {
         if (rawErrors.Count == 0)
+        {
             return string.Empty;
+        }
 
         var message = "error: ";
         
         var errors = rawErrors.OfType<Error>().ToArray();
-        
+
         if (errors.Length == 0)
+        {
             return message + rawErrors[0].Message;
+        }
 
         message += errors[0].Code;
         
         if (errors.Length > 1)
+        {
             message += $" and {errors.Length - 1} more error(s)";
+        }
 
         return message;
     }
