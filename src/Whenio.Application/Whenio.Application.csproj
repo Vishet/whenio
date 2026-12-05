@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Whenio.Domain\Whenio.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Whenio.UnitTests" />
+  </ItemGroup>
+  
 </Project>

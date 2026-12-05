@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Whenio.Domain\Whenio.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Whenio.Application\Whenio.Application.csproj" />
   </ItemGroup>
 
 </Project>
