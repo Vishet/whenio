@@ -11,8 +11,4 @@
     <ProjectReference Include="..\Whenio.Domain\Whenio.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Matches\Commands\" />
-  </ItemGroup>
-
 </Project>
