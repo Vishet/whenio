@@ -5,7 +5,7 @@ namespace Whenio.Application.Data;
 
 public interface IAppDbContext
 {
-    DbSet<Match> Matches { get; set; }
+    DbSet<Match> Matches { get; }
     
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
