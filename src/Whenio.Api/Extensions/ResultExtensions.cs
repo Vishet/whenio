@@ -36,8 +36,6 @@ public static class ResultExtensions
         return Results.Problem(
             detail: errors[0].Message,
             statusCode: statusCode,
-            title: GetErrorCode(errors[0]),
-            type: errorType.ToString(),
             extensions: new Dictionary<string, object?>
             {
                 { "errors",
