@@ -5,21 +5,26 @@ namespace Whenio.Api.Extensions;
 
 public static class ResultExtensions
 {
-    public static IResult ToProblemDetails(this Result result)
+    public static IStatusCodeHttpResult ToProblemDetails(this Result result)
     {
         return CreateProblemDetails(result.Errors);
     }
     
-    public static IResult ToProblemDetails<T>(this Result<T> result)
+    public static IStatusCodeHttpResult ToProblemDetails<T>(this Result<T> result)
     {
         return CreateProblemDetails(result.Errors);
     }
+
+    public static IStatusCodeHttpResult ToProblemDetails(this IError error)
+    {
+        return CreateProblemDetails(new List<IError> { error });
+    }
     
-    private static IResult CreateProblemDetails(IReadOnlyList<IError> errors)
+    private static IStatusCodeHttpResult CreateProblemDetails(IReadOnlyList<IError> errors)
     {
         if (errors.Count == 0)
         {
-            return Results.Ok();
+            return TypedResults.Ok();
         }
         
         var errorType = GetErrorType(errors[0]);
@@ -33,7 +38,7 @@ public static class ResultExtensions
             _ => StatusCodes.Status500InternalServerError
         };
         
-        return Results.Problem(
+        return TypedResults.Problem(
             detail: errors[0].Message,
             statusCode: statusCode,
             extensions: new Dictionary<string, object?>
