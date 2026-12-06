@@ -6,4 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Whenio.Application\Whenio.Application.csproj" />
+    <ProjectReference Include="..\Whenio.Infrastructure\Whenio.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
