@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/SharedKernel.Application/SharedKernel.Application.csproj" />
+    <Project Path="src/Whenio.Api/Whenio.Api.csproj" />
     <Project Path="src/Whenio.Application/Whenio.Application.csproj" />
     <Project Path="src/Whenio.Domain/Whenio.Domain.csproj" />
     <Project Path="src/Whenio.Infrastructure/Whenio.Infrastructure.csproj" />
