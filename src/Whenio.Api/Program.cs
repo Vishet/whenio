@@ -1,4 +1,5 @@
 using Carter;
+using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Scalar.AspNetCore;
 using SharedKernel.Application;
 using Whenio.Api.Extensions;
@@ -16,7 +17,13 @@ builder.Services
     .AddApplication(typeof(IAppDbContext).Assembly)
     .AddInfrastructure(builder.Configuration);
 
-builder.Services.AddOpenApi();
+builder.Services.AddFluentValidationRulesToOpenApi();
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddFluentValidationRules();
+});
+
 builder.Services.AddCarter();
 
 var app = builder.Build();
