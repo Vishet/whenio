@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Whenio.Infrastructure\Whenio.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Carter" Version="10.0.0" />
+  </ItemGroup>
+
 </Project>
