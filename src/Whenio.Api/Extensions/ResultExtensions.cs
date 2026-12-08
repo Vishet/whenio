@@ -5,22 +5,22 @@ namespace Whenio.Api.Extensions;
 
 public static class ResultExtensions
 {
-    public static IStatusCodeHttpResult ToProblemDetails(this Result result)
+    public static IResult ToProblemDetails(this Result result)
     {
         return CreateProblemDetails(result.Errors);
     }
     
-    public static IStatusCodeHttpResult ToProblemDetails<T>(this Result<T> result)
+    public static IResult ToProblemDetails<T>(this Result<T> result)
     {
         return CreateProblemDetails(result.Errors);
     }
 
-    public static IStatusCodeHttpResult ToProblemDetails(this IError error)
+    public static IResult ToProblemDetails(this IError error)
     {
         return CreateProblemDetails(new List<IError> { error });
     }
     
-    private static IStatusCodeHttpResult CreateProblemDetails(IReadOnlyList<IError> errors)
+    private static IResult CreateProblemDetails(IReadOnlyList<IError> errors)
     {
         if (errors.Count == 0)
         {
