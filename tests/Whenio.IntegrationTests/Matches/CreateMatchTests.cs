@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Shouldly;
+using Whenio.Domain.Matches;
 
 namespace Whenio.IntegrationTests.Matches;
 
@@ -18,9 +19,13 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Act
         var response = await HttpClient.PostAsJsonAsync("matches", request);
+        var problem = await response.Content.ReadFromJsonAsync<ApiProblemDetails>();
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
+        problem.Detail.ShouldBe("PlayerId is required");
     }
     
     [Fact]
@@ -35,9 +40,13 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Act
         var response = await HttpClient.PostAsJsonAsync("matches", request);
+        var problem = await response.Content.ReadFromJsonAsync<ApiProblemDetails>();
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
+        problem.Detail.ShouldBe(MatchError.InvalidScore.Message);
     }
 
     [Fact]
