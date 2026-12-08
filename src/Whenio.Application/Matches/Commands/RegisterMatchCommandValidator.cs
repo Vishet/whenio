@@ -8,7 +8,13 @@ internal sealed class RegisterMatchCommandValidator : AbstractValidator<Register
 {
     public RegisterMatchCommandValidator()
     {
+        RuleFor(m => m.PlayerId)
+            .NotEmpty()
+            .WithError(RegisterMatchError.PlayerIdRequired);
+        
         RuleFor(m => m.Score)
+            .NotNull()
+            .WithError(RegisterMatchError.ScoreRequired)
             .InclusiveBetween(0, 100)
             .WithError(MatchError.InvalidScore);
     }

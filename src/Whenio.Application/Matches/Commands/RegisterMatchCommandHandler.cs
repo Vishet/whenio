@@ -11,7 +11,7 @@ internal sealed class RegisterMatchCommandHandler(IAppDbContext dbContext)
     public async Task<Result<Guid>> HandleAsync(
         RegisterMatchCommand command, CancellationToken cancellationToken = default)
     {
-        var match = Match.Create(command.PlayerId, command.Score);
+        var match = Match.Create(command.PlayerId!.Value, command.Score!.Value);
         
         if (match.IsFailed)
         {
