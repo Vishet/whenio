@@ -1,30 +1,33 @@
 using FluentResults;
+using Microsoft.AspNetCore.Http.HttpResults;
 using SharedKernel;
 
 namespace Whenio.Api.Extensions;
 
 public static class ResultExtensions
 {
-    public static IResult ToProblemDetails(this Result result)
+    public static ProblemHttpResult ToProblemDetails(this Result result)
     {
         return CreateProblemDetails(result.Errors);
     }
     
-    public static IResult ToProblemDetails<T>(this Result<T> result)
+    public static ProblemHttpResult ToProblemDetails<T>(this Result<T> result)
     {
         return CreateProblemDetails(result.Errors);
     }
 
-    public static IResult ToProblemDetails(this IError error)
+    public static ProblemHttpResult ToProblemDetails(this IError error)
     {
         return CreateProblemDetails(new List<IError> { error });
     }
     
-    private static IResult CreateProblemDetails(IReadOnlyList<IError> errors)
+    private static ProblemHttpResult CreateProblemDetails(IReadOnlyList<IError> errors)
     {
         if (errors.Count == 0)
         {
-            return TypedResults.Ok();
+            return TypedResults.Problem(
+                detail: "An unknown error occurred.",
+                statusCode: StatusCodes.Status500InternalServerError);
         }
         
         var errorType = GetErrorType(errors[0]);
