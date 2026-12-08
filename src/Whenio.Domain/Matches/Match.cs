@@ -7,8 +7,12 @@ public sealed class Match : Entity
 {
     public Guid PlayerId { get; private set; }
     public int Score { get; private set; }
-    
-    private Match() {}
+
+    private Match(Guid id, Guid playerId, int score) : base(id)
+    {
+        PlayerId = playerId;
+        Score = score;
+    }
 
     public static Result<Match> Create(Guid playerId, int score)
     {
@@ -16,11 +20,7 @@ public sealed class Match : Entity
         {
             return MatchError.InvalidScore;
         }
-        
-        return new Match
-        {
-            PlayerId = playerId,
-            Score = score
-        };
+
+        return new Match(Guid.CreateVersion7(), playerId, score);
     }
 }
