@@ -1,0 +1,29 @@
+using System.Net;
+using System.Net.Http.Json;
+using Shouldly;
+using Whenio.Application.Matches.Queries;
+
+namespace Whenio.IntegrationTests.Matches;
+
+public sealed class GetMatchesTests(IntegrationTestWebAppFactory factory)
+    : BaseIntegrationTest(factory)
+{
+    [Fact]
+    public async Task Get_Should_ReturnOk()
+    {
+        // Arrange
+        var request = new
+        {
+            PlayerId = Guid.NewGuid(),
+            Score = 8
+        };
+        await HttpClient.PostAsJsonAsync("matches", request);
+        
+        // Act
+        var response = await HttpClient.GetFromJsonAsync<List<MatchResponse>>("matches");
+        
+        // Assert
+        response.ShouldNotBeNull();
+        response.Count.ShouldBeGreaterThan(1);
+    }
+}
