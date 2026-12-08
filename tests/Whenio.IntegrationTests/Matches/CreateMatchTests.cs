@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using SharedKernel.Application;
 using Shouldly;
+using Whenio.Application.Matches.Commands;
 using Whenio.Domain.Matches;
 
 namespace Whenio.IntegrationTests.Matches;
@@ -25,7 +27,9 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         problem.ShouldNotBeNull();
         problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
-        problem.Detail.ShouldBe("PlayerId is required");
+        var expectedError = MissingFieldError.Create(
+            nameof(RegisterMatchCommand), nameof(RegisterMatchCommand.PlayerId));
+        problem.Detail.ShouldBe(expectedError.Message);
     }
     
     [Fact]
