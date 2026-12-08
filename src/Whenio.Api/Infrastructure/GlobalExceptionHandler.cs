@@ -21,8 +21,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         };
 
         var problemDetails = error.ToProblemDetails();
-        httpContext.Response.StatusCode = problemDetails.StatusCode ?? 
-                                          StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = problemDetails.StatusCode;
 
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
         
