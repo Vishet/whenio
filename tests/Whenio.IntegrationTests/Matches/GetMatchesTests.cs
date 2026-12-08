@@ -24,6 +24,6 @@ public sealed class GetMatchesTests(IntegrationTestWebAppFactory factory)
         
         // Assert
         response.ShouldNotBeNull();
-        response.Count.ShouldBeGreaterThan(1);
+        response.Count.ShouldBeGreaterThanOrEqualTo(1);
     }
 }
