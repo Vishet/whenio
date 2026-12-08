@@ -60,14 +60,14 @@ public static class ResultExtensions
     private static ErrorType GetErrorType(IError error)
     {
         return error.Metadata
-            .TryGetValue("ErrorType", out var errorType) && errorType is ErrorType 
+            .TryGetValue("Type", out var errorType) && errorType is ErrorType 
                    type ? type : ErrorType.Unknown;
     }
     
     private static string GetErrorCode(IError error)
     {
         return error.Metadata
-            .TryGetValue("ErrorCode", out var errorCode) && errorCode is string 
+            .TryGetValue("Code", out var errorCode) && errorCode is string 
                    code ? code : "Unknown";
     }
 }

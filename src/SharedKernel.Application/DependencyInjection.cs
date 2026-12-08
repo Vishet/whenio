@@ -1,4 +1,5 @@
 using System.Reflection;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using SharedKernel.Application.Behaviors;
 using SharedKernel.Application.Messaging;
@@ -37,6 +38,8 @@ public static class DependencyInjection
             typeof(ICommandHandler<,>), typeof(LoggingDecorator.CommandHandler<,>));
         services.TryDecorate(
             typeof(IQueryHandler<,>), typeof(LoggingDecorator.QueryHandler<,>));
+        
+        services.AddValidatorsFromAssembly(appAssembly, includeInternalTypes: true);
         
         return services;
     }
