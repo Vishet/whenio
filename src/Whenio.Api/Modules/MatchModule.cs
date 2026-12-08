@@ -11,6 +11,8 @@ public sealed class MatchModule : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/matches").WithTags(Tags.Matches);
+
+        group.MapGet("/", GetMatches).WithName(nameof(GetMatches));
     }
     
     private static async Task<Results<Ok<List<MatchResponse>>, ProblemHttpResult>> GetMatches(
