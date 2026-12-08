@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using SharedKernel.Application.Behaviors;
 using SharedKernel.Application.Messaging;
@@ -6,10 +7,12 @@ namespace SharedKernel.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services,
+        Assembly appAssembly)
     {
         services.Scan(scan =>
-            scan.FromAssembliesOf(typeof(DependencyInjection))
+            scan.FromAssemblies(appAssembly)
                 .AddClasses(classes =>
                     classes.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
                     .AsImplementedInterfaces()
