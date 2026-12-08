@@ -1,4 +1,5 @@
 using Carter;
+using Microsoft.AspNetCore.Http.HttpResults;
 using SharedKernel.Application.Messaging;
 using Whenio.Api.Extensions;
 using Whenio.Application.Matches.Queries;
@@ -12,11 +13,11 @@ public sealed class MatchModule : ICarterModule
         var group = app.MapGroup("/matches").WithTags(Tags.Matches);
     }
     
-    private static async Task<IResult> GetMatches(
+    private static async Task<Results<Ok<List<MatchResponse>>, ProblemHttpResult>> GetMatches(
         IQueryHandler<GetMatchesQuery, List<MatchResponse>> handler)
     {
         var result = await handler.HandleAsync(new GetMatchesQuery());
         
-        return result.IsSuccess ? Results.Ok(result.Value) : result.ToProblemDetails();
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
 }
