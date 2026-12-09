@@ -1,4 +1,4 @@
-namespace SharedKernel.Application;
+namespace SharedKernel.Application.Errors;
 
 public sealed class MissingFieldError : Error
 {

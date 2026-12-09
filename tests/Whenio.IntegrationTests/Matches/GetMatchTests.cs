@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using SharedKernel.Application;
+using SharedKernel.Application.Errors;
 using Shouldly;
 using Whenio.Application.Matches.Queries;
 using Whenio.Domain.Matches;
