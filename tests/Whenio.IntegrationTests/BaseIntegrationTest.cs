@@ -1,7 +1,10 @@
+using Microsoft.Extensions.DependencyInjection;
+using Whenio.Infrastructure.Data;
+
 namespace Whenio.IntegrationTests;
 
 [Collection(nameof(IntegrationTestCollection))]
-public abstract class BaseIntegrationTest(IntegrationTestWebAppFactory factory)
+public abstract class BaseIntegrationTest : IDisposable
 {
     public record ApiProblemDetails(
         string? Type,
@@ -17,6 +20,28 @@ public abstract class BaseIntegrationTest(IntegrationTestWebAppFactory factory)
         string Code,
         string Type
     );
+
+    protected readonly HttpClient HttpClient;
+    protected readonly AppDbContext DbContext;
+    private readonly IServiceScope _scope;
     
-    protected HttpClient HttpClient { get; } = factory.CreateClient();
+    protected BaseIntegrationTest(IntegrationTestWebAppFactory factory)
+    {
+        HttpClient = factory.CreateClient();
+ 
+         _scope = factory.Services.CreateScope();
+        DbContext = _scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    }
+    
+    protected T GetService<T>() where T : class
+    {
+        return _scope.ServiceProvider.GetRequiredService<T>();
+    }
+    
+    public void Dispose()
+    {
+        HttpClient.Dispose();
+        _scope.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }
