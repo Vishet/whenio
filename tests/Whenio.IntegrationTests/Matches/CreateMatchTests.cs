@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using SharedKernel.Application;
 using Shouldly;
+using Whenio.Application.Matches.Commands;
+using Whenio.Domain.Matches;
 
 namespace Whenio.IntegrationTests.Matches;
 
@@ -18,9 +21,15 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Act
         var response = await HttpClient.PostAsJsonAsync("matches", request);
+        var problem = await response.Content.ReadFromJsonAsync<ApiProblemDetails>();
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
+        var expectedError = MissingFieldError.Create(
+            nameof(RegisterMatchCommand), nameof(RegisterMatchCommand.PlayerId));
+        problem.Detail.ShouldBe(expectedError.Message);
     }
     
     [Fact]
@@ -35,9 +44,13 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Act
         var response = await HttpClient.PostAsJsonAsync("matches", request);
+        var problem = await response.Content.ReadFromJsonAsync<ApiProblemDetails>();
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
+        problem.Detail.ShouldBe(MatchError.InvalidScore.Message);
     }
 
     [Fact]
@@ -55,5 +68,7 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var matchId = await response.Content.ReadFromJsonAsync<Guid>();
+        matchId.ShouldNotBe(Guid.Empty);
     }
 }

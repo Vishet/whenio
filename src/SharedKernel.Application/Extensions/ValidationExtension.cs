@@ -19,13 +19,11 @@ public static class ValidationExtensions
         rule.Configure(r =>
         {
             var fieldName = r.PropertyName;
-            var scope = typeof(T).Name.Replace("Command", string.Empty);
             
-            var errorCode = $"{scope}.{fieldName}Required";
-            var message = $"{fieldName} is required";
+            var error = MissingFieldError.Create(nameof(T), fieldName);
             
-            r.Current.ErrorCode = errorCode;
-            r.Current.SetErrorMessage(message);
+            r.Current.ErrorCode = error.Code;
+            r.Current.SetErrorMessage(error.Message);
         });
         
         return rule;

@@ -17,13 +17,22 @@ public sealed class GetMatchesTests(IntegrationTestWebAppFactory factory)
             PlayerId = Guid.NewGuid(),
             Score = 8
         };
-        await HttpClient.PostAsJsonAsync("matches", request);
-        
+        var createResponse = await HttpClient.PostAsJsonAsync("matches", request);
+        createResponse.EnsureSuccessStatusCode();
+        var matchId = await createResponse.Content.ReadFromJsonAsync<Guid>();
+            
         // Act
-        var response = await HttpClient.GetFromJsonAsync<List<MatchResponse>>("matches");
+        var response = await HttpClient.GetAsync("matches");
         
         // Assert
-        response.ShouldNotBeNull();
-        response.Count.ShouldBeGreaterThanOrEqualTo(1);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        
+        var matches = await response.Content.ReadFromJsonAsync<List<MatchResponse>>();
+        matches.ShouldNotBeNull();
+        
+        var createdMatch = matches.Find(m => m.Id == matchId);
+        createdMatch.ShouldNotBeNull();
+        createdMatch.PlayerId.ShouldBe(request.PlayerId);
+        createdMatch.Score.ShouldBe(request.Score);
     }
 }
