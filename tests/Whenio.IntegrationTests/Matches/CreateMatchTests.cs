@@ -68,5 +68,7 @@ public sealed class CreateMatchTests(IntegrationTestWebAppFactory factory)
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var matchId = await response.Content.ReadFromJsonAsync<Guid>();
+        matchId.ShouldNotBe(Guid.Empty);
     }
 }
