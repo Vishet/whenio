@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using SharedKernel.Application.DTOs;
 using Shouldly;
 using Whenio.Application.Matches.Queries;
 
@@ -19,7 +21,8 @@ public sealed class GetMatchesTests(IntegrationTestWebAppFactory factory)
         };
         var createResponse = await HttpClient.PostAsJsonAsync("matches", request);
         createResponse.EnsureSuccessStatusCode();
-        var matchId = await createResponse.Content.ReadFromJsonAsync<Guid>();
+        var created = await createResponse.Content.ReadFromJsonAsync<CreateCommandResponse>();
+        created.ShouldNotBeNull();
             
         // Act
         var response = await HttpClient.GetAsync("matches");
@@ -30,9 +33,9 @@ public sealed class GetMatchesTests(IntegrationTestWebAppFactory factory)
         var matches = await response.Content.ReadFromJsonAsync<List<MatchResponse>>();
         matches.ShouldNotBeNull();
         
-        var createdMatch = matches.Find(m => m.Id == matchId);
-        createdMatch.ShouldNotBeNull();
-        createdMatch.PlayerId.ShouldBe(request.PlayerId);
-        createdMatch.Score.ShouldBe(request.Score);
+        var match = matches.Find(m => m.Id == created.Id);
+        match.ShouldNotBeNull();
+        match.PlayerId.ShouldBe(request.PlayerId);
+        match.Score.ShouldBe(request.Score);
     }
 }
