@@ -1,5 +1,6 @@
 using Carter;
 using Microsoft.AspNetCore.Http.HttpResults;
+using SharedKernel.Application.DTOs;
 using SharedKernel.Application.Messaging;
 using Whenio.Api.Extensions;
 using Whenio.Application.Matches.Commands;
@@ -35,12 +36,18 @@ public sealed class MatchModule : ICarterModule
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
     
-    private static async Task<Results<Ok<Guid>, ProblemHttpResult>> RegisterMatch(
-        RegisterMatchCommand command,
-        ICommandHandler<RegisterMatchCommand, Guid> handler)
+    private static async Task<Results<
+        CreatedAtRoute<CreateCommandResponse>, ProblemHttpResult>> RegisterMatch(
+            RegisterMatchCommand command,
+            ICommandHandler<RegisterMatchCommand, CreateCommandResponse> handler)
     {
         var result = await handler.HandleAsync(command);
         
-        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
+        return result.IsSuccess ? 
+            TypedResults.CreatedAtRoute(
+                value: result.Value,
+                routeName: nameof(GetMatch),
+                routeValues: new { matchId = result.Value.Id }) 
+            : result.ToProblemDetails();
     }
 }

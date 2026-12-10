@@ -1,4 +1,4 @@
-namespace SharedKernel.Application;
+namespace SharedKernel.Application.Errors;
 
 public sealed class NotFoundError<T>(Guid id) : 
     Error(

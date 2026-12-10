@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using SharedKernel.Application;
+using SharedKernel.Application.DTOs;
+using SharedKernel.Application.Errors;
 using Shouldly;
 using Whenio.Application.Matches.Queries;
 using Whenio.Domain.Matches;
@@ -21,10 +23,11 @@ public sealed class GetMatchTests(IntegrationTestWebAppFactory factory)
         };
         var createResponse = await HttpClient.PostAsJsonAsync("matches", request);
         createResponse.EnsureSuccessStatusCode();
-        var matchId = await createResponse.Content.ReadFromJsonAsync<Guid>();
-            
+        var createdMatch = await createResponse.Content.ReadFromJsonAsync<CreateCommandResponse>();
+        createdMatch.ShouldNotBeNull();    
+        
         // Act
-        var response = await HttpClient.GetAsync($"matches/{matchId}");
+        var response = await HttpClient.GetAsync($"matches/{createdMatch.Id}");
         
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -32,7 +35,7 @@ public sealed class GetMatchTests(IntegrationTestWebAppFactory factory)
         var match = await response.Content.ReadFromJsonAsync<MatchResponse>();
         match.ShouldNotBeNull();
         
-        match.Id.ShouldBe(matchId);
+        match.Id.ShouldBe(createdMatch.Id);
         match.PlayerId.ShouldBe(request.PlayerId);
         match.Score.ShouldBe(request.Score);
     }

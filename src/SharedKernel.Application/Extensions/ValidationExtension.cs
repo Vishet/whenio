@@ -1,4 +1,5 @@
 using FluentValidation;
+using SharedKernel.Application.Errors;
 
 namespace SharedKernel.Application.Extensions;
 

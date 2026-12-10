@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using SharedKernel.Application;
+using SharedKernel.Application.DTOs;
+using SharedKernel.Application.Errors;
 using Shouldly;
 using Whenio.Application.Matches.Commands;
 using Whenio.Domain.Matches;
@@ -67,10 +69,10 @@ public sealed class RegisterMatchTests(IntegrationTestWebAppFactory factory)
         var response = await HttpClient.PostAsJsonAsync("matches", request);
         
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var matchId = await response.Content.ReadFromJsonAsync<Guid>();
-        matchId.ShouldNotBe(Guid.Empty);
-        var match = await DbContext.Matches.FindAsync(matchId);
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var createdResponse = await response.Content.ReadFromJsonAsync<CreateCommandResponse>();
+        createdResponse.ShouldNotBeNull();
+        var match = await DbContext.Matches.FindAsync(createdResponse.Id);
         match.ShouldNotBeNull();
     }
 }
