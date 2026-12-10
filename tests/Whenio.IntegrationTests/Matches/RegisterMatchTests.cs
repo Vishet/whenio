@@ -29,8 +29,8 @@ public sealed class RegisterMatchTests(IntegrationTestWebAppFactory factory)
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         problem.ShouldNotBeNull();
         problem.Status.ShouldBe((int)HttpStatusCode.BadRequest);
-        var expectedError = MissingFieldError.Create(
-            nameof(RegisterMatchCommand), nameof(RegisterMatchCommand.PlayerId));
+        var expectedError = new MissingFieldError<RegisterMatchCommand>(
+            nameof(RegisterMatchCommand.PlayerId));
         problem.Detail.ShouldBe(expectedError.Message);
     }
     
