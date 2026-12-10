@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FluentValidation;
 using SharedKernel.Application.Errors;
 
@@ -21,7 +22,7 @@ public static class ValidationExtensions
         {
             var fieldName = r.PropertyName;
             
-            var error = MissingFieldError.Create(nameof(T), fieldName);
+            var error = new MissingFieldError<T>(fieldName);
             
             r.Current.ErrorCode = error.Code;
             r.Current.SetErrorMessage(error.Message);
