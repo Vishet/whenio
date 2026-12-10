@@ -36,6 +36,7 @@ if(app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.MapCarter();
 
 app.Run();
