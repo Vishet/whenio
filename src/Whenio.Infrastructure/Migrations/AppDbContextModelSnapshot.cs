@@ -23,6 +23,36 @@ namespace Whenio.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Whenio.Domain.Challenges.Challenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Daily")
+                        .HasColumnType("boolean")
+                        .HasColumnName("daily");
+
+                    b.Property<int>("FrameSecond")
+                        .HasColumnType("integer")
+                        .HasColumnName("frame_second");
+
+                    b.Property<string>("FrameUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("frame_url");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_challenges");
+
+                    b.ToTable("challenges", "game");
+                });
+
             modelBuilder.Entity("Whenio.Domain.Matches.Match", b =>
                 {
                     b.Property<Guid>("Id")
