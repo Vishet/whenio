@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Whenio.Domain.Challenges;
 
-namespace Whenio.Infrastructure.Data.Matches;
+namespace Whenio.Infrastructure.Data.Challenges;
 
 internal sealed class ChallengeConfiguration : IEntityTypeConfiguration<Challenge>
 {
