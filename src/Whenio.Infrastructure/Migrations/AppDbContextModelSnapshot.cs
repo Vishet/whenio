@@ -51,6 +51,16 @@ namespace Whenio.Infrastructure.Migrations
                         .HasName("pk_challenges");
 
                     b.ToTable("challenges", "game");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Daily = true,
+                            FrameSecond = 10,
+                            FrameUrl = "https://example.com/daily-challenge-frame",
+                            Title = "Daily Challenge"
+                        });
                 });
 
             modelBuilder.Entity("Whenio.Domain.Matches.Match", b =>

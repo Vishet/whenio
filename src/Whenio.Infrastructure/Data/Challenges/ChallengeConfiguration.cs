@@ -12,5 +12,14 @@ internal sealed class ChallengeConfiguration : IEntityTypeConfiguration<Challeng
         
         builder.Property(c => c.Id)
             .ValueGeneratedNever();
+
+        builder.HasData(new
+        {
+            Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            Title = "Daily Challenge",
+            Daily = true,
+            FrameUrl = "https://example.com/daily-challenge-frame",
+            FrameSecond = 10
+        });
     }
 }
