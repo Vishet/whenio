@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using SharedKernel.Application.Errors;
 using SharedKernel.Application.Messaging;
 using Whenio.Application.Data;
+using Whenio.Application.Storage;
 using Whenio.Domain.Challenges;
 
 namespace Whenio.Application.Challenges.Queries;
 
-internal sealed class GetDailyChallengeQueryHandler(IAppDbContext dbContext)
+internal sealed class GetDailyChallengeQueryHandler(
+    IAppDbContext dbContext, IBlobService blobService)
     : IQueryHandler<GetDailyChallengeQuery, ChallengeResponse>
 {
     public async Task<Result<ChallengeResponse>> HandleAsync(
@@ -15,14 +17,20 @@ internal sealed class GetDailyChallengeQueryHandler(IAppDbContext dbContext)
     {
         var challenge = await dbContext.Challenges
             .Where(c => c.Daily)
-            .Select(c => new ChallengeResponse(c.Id, c.Title, c.Daily, c.FrameId))
             .FirstOrDefaultAsync(cancellationToken);
-
+        
         if (challenge is null)
         {
             return new NotFoundError<Challenge>();
         }
 
-        return Result.Ok(challenge);
+        var frameUrl = blobService.GetUrl(challenge.FrameId);
+        var response = new ChallengeResponse(
+            challenge.Id,
+            challenge.Title,
+            challenge.Daily,
+            frameUrl);
+
+        return Result.Ok(response);
     }
 }

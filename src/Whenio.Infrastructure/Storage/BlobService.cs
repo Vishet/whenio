@@ -49,4 +49,13 @@ internal sealed class BlobService(
         
         await blobClient.DeleteIfExistsAsync(cancellationToken: cancellationToken);
     }
+    
+    public string GetUrl(Guid fileId)
+    {
+        var containerClient = blobServiceClient.GetBlobContainerClient(_containerName);
+
+        var blobClient = containerClient.GetBlobClient(fileId.ToString());
+        
+        return blobClient.Uri.ToString();
+    }
 }

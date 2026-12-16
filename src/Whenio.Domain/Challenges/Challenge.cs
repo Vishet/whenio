@@ -7,11 +7,11 @@ public sealed class Challenge : Entity
 {
     public string Title { get; private set; }
     public bool Daily { get; private set; }
-    public string FrameId { get; private set; }
+    public Guid FrameId { get; private set; }
     public int FrameSecond { get; private set; }
     
     private Challenge(
-        Guid id, string title, bool daily, string frameId, int frameSecond) : base(id)
+        Guid id, string title, bool daily, Guid frameId, int frameSecond) : base(id)
     {
         Title = title;
         Daily = daily;
@@ -19,7 +19,7 @@ public sealed class Challenge : Entity
         FrameSecond = frameSecond;
     }
     
-    public static Result<Challenge> Create(string title, bool daily, string frameId, int frameSecond)
+    public static Result<Challenge> Create(string title, bool daily, Guid frameId, int frameSecond)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
