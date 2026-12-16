@@ -14,7 +14,7 @@ public sealed class ChallengeTests
         var result = Challenge.Create(
             "Test Challenge", 
             true, 
-            "",
+            Guid.CreateVersion7(),
             frameSecond);
 
         // Assert
@@ -30,7 +30,7 @@ public sealed class ChallengeTests
         var result = Challenge.Create(
             "", 
             true, 
-            "",
+            Guid.CreateVersion7(),
             10);
 
         // Assert
@@ -46,7 +46,7 @@ public sealed class ChallengeTests
         var result = Challenge.Create(
             "Valid Title", 
             true, 
-            "Valid Url",
+            Guid.CreateVersion7(),
             30);
 
         // Assert

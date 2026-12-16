@@ -7,19 +7,19 @@ public sealed class Challenge : Entity
 {
     public string Title { get; private set; }
     public bool Daily { get; private set; }
-    public string FrameUrl { get; private set; }
+    public Guid FrameId { get; private set; }
     public int FrameSecond { get; private set; }
     
     private Challenge(
-        Guid id, string title, bool daily, string frameUrl, int frameSecond) : base(id)
+        Guid id, string title, bool daily, Guid frameId, int frameSecond) : base(id)
     {
         Title = title;
         Daily = daily;
-        FrameUrl = frameUrl;
+        FrameId = frameId;
         FrameSecond = frameSecond;
     }
     
-    public static Result<Challenge> Create(string title, bool daily, string frameUrl, int frameSecond)
+    public static Result<Challenge> Create(string title, bool daily, Guid frameId, int frameSecond)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
@@ -31,6 +31,6 @@ public sealed class Challenge : Entity
             return ChallengeError.InvalidFrameSecond;
         }
 
-        return new Challenge(Guid.CreateVersion7(), title, daily, frameUrl, frameSecond);
+        return new Challenge(Guid.CreateVersion7(), title, daily, frameId, frameSecond);
     }
 }

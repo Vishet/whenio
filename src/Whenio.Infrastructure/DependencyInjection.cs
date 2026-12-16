@@ -1,8 +1,11 @@
+using Azure.Storage.Blobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Whenio.Application.Data;
+using Whenio.Application.Storage;
 using Whenio.Infrastructure.Data;
+using Whenio.Infrastructure.Storage;
 
 namespace Whenio.Infrastructure;
 
@@ -18,6 +21,12 @@ public static class DependencyInjection
                 .UseSnakeCaseNamingConvention());
         
         services.AddScoped<IAppDbContext, AppDbContext>();
+
+        services.AddSingleton<IBlobService, BlobService>();
+        services.AddSingleton(_ => new BlobServiceClient(
+            configuration.GetConnectionString("BlobStorage") 
+            ?? throw new InvalidOperationException(
+                "Blob storage connection string is not configured.")));
         
         return services;
     }

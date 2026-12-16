@@ -33,14 +33,13 @@ namespace Whenio.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("daily");
 
+                    b.Property<Guid>("FrameId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("frame_id");
+
                     b.Property<int>("FrameSecond")
                         .HasColumnType("integer")
                         .HasColumnName("frame_second");
-
-                    b.Property<string>("FrameUrl")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("frame_url");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -57,8 +56,8 @@ namespace Whenio.Infrastructure.Migrations
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
                             Daily = true,
+                            FrameId = new Guid("019470a4-7b2c-7d8e-9f1a-2b3c4d5e6f7a"),
                             FrameSecond = 10,
-                            FrameUrl = "https://example.com/daily-challenge-frame",
                             Title = "Daily Challenge"
                         });
                 });
