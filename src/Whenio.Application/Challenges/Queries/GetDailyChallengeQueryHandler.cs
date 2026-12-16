@@ -15,7 +15,7 @@ internal sealed class GetDailyChallengeQueryHandler(IAppDbContext dbContext)
     {
         var challenge = await dbContext.Challenges
             .Where(c => c.Daily)
-            .Select(c => new ChallengeResponse(c.Id, c.Title, c.Daily, c.FrameUrl))
+            .Select(c => new ChallengeResponse(c.Id, c.Title, c.Daily, c.FrameId))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (challenge is null)
