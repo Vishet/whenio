@@ -1,5 +1,6 @@
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Sas;
 using Microsoft.Extensions.Configuration;
 using Whenio.Application.Storage;
 
@@ -53,9 +54,20 @@ internal sealed class BlobService(
     public string GetUrl(Guid fileId)
     {
         var containerClient = blobServiceClient.GetBlobContainerClient(_containerName);
-
         var blobClient = containerClient.GetBlobClient(fileId.ToString());
         
-        return blobClient.Uri.ToString();
+        if(!blobClient.CanGenerateSasUri)
+        {
+            throw new InvalidOperationException("Cannot generate SAS URI for the blob.");
+        }
+
+        var minutes = int.TryParse(configuration
+            .GetSection("AzureStorage:SasExpirationMinutes").Value, out var result) 
+                ? result : 15;
+        
+        var sasUri = blobClient.GenerateSasUri(
+            BlobSasPermissions.Read, DateTimeOffset.UtcNow.AddMinutes(minutes));
+        
+        return sasUri.ToString();
     }
 }
