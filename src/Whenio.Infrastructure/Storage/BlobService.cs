@@ -6,7 +6,7 @@ using Whenio.Application.Storage;
 
 namespace Whenio.Infrastructure.Storage;
 
-internal sealed class BlobService(
+public sealed class BlobService(
     BlobServiceClient blobServiceClient,
     IConfiguration configuration) : IBlobService
 {
