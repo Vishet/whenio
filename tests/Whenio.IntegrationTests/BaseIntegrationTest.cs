@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Whenio.Application.Storage;
 using Whenio.Infrastructure.Data;
+using Whenio.Infrastructure.Storage;
 
 namespace Whenio.IntegrationTests;
 
@@ -23,6 +25,7 @@ public abstract class BaseIntegrationTest : IDisposable
 
     protected readonly HttpClient HttpClient;
     protected readonly AppDbContext DbContext;
+    protected readonly IBlobService BlobService;
     private readonly IServiceScope _scope;
     
     protected BaseIntegrationTest(IntegrationTestWebAppFactory factory)
@@ -31,6 +34,7 @@ public abstract class BaseIntegrationTest : IDisposable
  
          _scope = factory.Services.CreateScope();
         DbContext = _scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        BlobService = _scope.ServiceProvider.GetRequiredService<IBlobService>();
     }
     
     protected T GetService<T>() where T : class
