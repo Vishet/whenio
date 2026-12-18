@@ -12,7 +12,7 @@ internal sealed class ChallengeConfiguration : IEntityTypeConfiguration<Challeng
         
         builder.Property(c => c.Id)
             .ValueGeneratedNever();
-
+/*
         builder.HasData(new
         {
             Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
@@ -21,5 +21,6 @@ internal sealed class ChallengeConfiguration : IEntityTypeConfiguration<Challeng
             FrameId = Guid.Parse("019470a4-7b2c-7d8e-9f1a-2b3c4d5e6f7a"),
             FrameSecond = 10
         });
+        */
     }
 }

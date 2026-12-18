@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Whenio.Application.Data;
 using Whenio.Application.Storage;
 using Whenio.Infrastructure.Data;
+using Whenio.Infrastructure.Data.Seeding;
 using Whenio.Infrastructure.Storage;
 
 namespace Whenio.Infrastructure;
@@ -27,6 +28,8 @@ public static class DependencyInjection
             configuration.GetConnectionString("BlobStorage") 
             ?? throw new InvalidOperationException(
                 "Blob storage connection string is not configured.")));
+
+        services.AddScoped<DevSeeder>();
         
         return services;
     }

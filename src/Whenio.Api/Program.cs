@@ -32,7 +32,7 @@ if(app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    app.ApplyMigrations();
+    await app.SetupDatabase();
 }
 
 app.UseExceptionHandler();

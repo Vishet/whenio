@@ -18,7 +18,8 @@ public sealed class BlobService(
         Stream stream, string contentType, CancellationToken cancellationToken = default)
     {
         var containerClient = blobServiceClient.GetBlobContainerClient(_containerName);
-
+        await containerClient.CreateIfNotExistsAsync(cancellationToken: cancellationToken);
+        
         var fileId = Guid.CreateVersion7();
         var blobClient = containerClient.GetBlobClient(fileId.ToString());
         
