@@ -28,7 +28,7 @@ public class DevSeeder(
             var fileId = Guid.Parse("f47ac10b-58cc-4372-a567-0e02b2c3d479");
             var blobClient = container.GetBlobClient(fileId.ToString());
             
-            var filePath = "../Whenio.Infrastructure/Data/Seeding/Assets" + fileId + ".png";
+            var filePath = "../Whenio.Infrastructure/Data/Seeding/Assets/" + fileId + ".jpg";
             await blobClient.UploadAsync(filePath, overwrite: true);
 
             var challenge = Challenge.Create(
