@@ -1,13 +1,14 @@
 using Azure.Storage.Blobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Whenio.Application.Storage;
 using Whenio.Domain.Challenges;
 
 namespace Whenio.Infrastructure.Data.Seeding;
 
 public class DevSeeder(
     AppDbContext dbContext, 
-    BlobServiceClient blobServiceClient,
+    IBlobService blobService,
     ILogger<DevSeeder> logger)
 {
     public async Task SeedAsync()
@@ -22,14 +23,10 @@ public class DevSeeder(
 
         try
         {
-            var container = blobServiceClient.GetBlobContainerClient("frames");
-            await container.CreateIfNotExistsAsync();
-
-            var fileId = Guid.Parse("f47ac10b-58cc-4372-a567-0e02b2c3d479");
-            var blobClient = container.GetBlobClient(fileId.ToString());
             
-            var filePath = "../Whenio.Infrastructure/Data/Seeding/Assets/" + fileId + ".jpg";
-            await blobClient.UploadAsync(filePath, overwrite: true);
+            const string filePath = "../Whenio.Infrastructure/Data/Seeding/Assets/SeedingFrame.jpg";
+            await using var fileStream = File.OpenRead(filePath);
+            var fileId = await blobService.UploadAsync(fileStream, "image/jpeg");
 
             var challenge = Challenge.Create(
                 "Daily Challenge",
