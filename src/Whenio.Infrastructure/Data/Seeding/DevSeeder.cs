@@ -23,9 +23,13 @@ public class DevSeeder(
 
         try
         {
+            var assembly = typeof(DevSeeder).Assembly;
+            const string resourceName = "Whenio.Infrastructure.Data.Seeding.Assets.SeedingFrame.jpg";
+
+            await using var fileStream = assembly.GetManifestResourceStream(resourceName)
+                                         ?? throw new FileNotFoundException(
+                                             $"Embedded resource '{resourceName}' not found.");
             
-            const string filePath = "../Whenio.Infrastructure/Data/Seeding/Assets/SeedingFrame.jpg";
-            await using var fileStream = File.OpenRead(filePath);
             var fileId = await blobService.UploadAsync(fileStream, "image/jpeg");
 
             var challenge = Challenge.Create(
