@@ -22,6 +22,9 @@ public static class DependencyInjection
                 .UseSnakeCaseNamingConvention());
         
         services.AddScoped<IAppDbContext, AppDbContext>();
+        
+        services.Configure<StorageOptions>(
+            configuration.GetSection(StorageOptions.SectionName));
 
         services.AddSingleton<IBlobService, BlobService>();
         services.AddSingleton(_ => new BlobServiceClient(
