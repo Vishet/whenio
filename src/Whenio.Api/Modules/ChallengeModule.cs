@@ -12,7 +12,9 @@ public sealed class ChallengeModule : ICarterModule
     {
         var group = app.MapGroup("/challenges").WithTags(Tags.Challenges);
 
-        group.MapGet("/daily", GetDailyChallenge).WithName(nameof(GetDailyChallenge));
+        group.MapGet("/daily", GetDailyChallenge)
+            .WithName(nameof(GetDailyChallenge))
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
     
     private static async Task<Results<Ok<ChallengeResponse>, ProblemHttpResult>> GetDailyChallenge(

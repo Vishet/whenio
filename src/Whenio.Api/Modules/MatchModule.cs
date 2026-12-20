@@ -14,9 +14,15 @@ public sealed class MatchModule : ICarterModule
     {
         var group = app.MapGroup("/matches").WithTags(Tags.Matches);
 
-        group.MapGet("/{matchId:guid}", GetMatch).WithName(nameof(GetMatch));
+        group.MapGet("/{matchId:guid}", GetMatch)
+            .WithName(nameof(GetMatch))
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        
         group.MapGet("/", GetMatches).WithName(nameof(GetMatches));
-        group.MapPost("/", RegisterMatch).WithName(nameof(RegisterMatch));
+
+        group.MapPost("/", RegisterMatch)
+            .WithName(nameof(RegisterMatch))
+            .ProducesProblem(StatusCodes.Status400BadRequest);
     }
     
     private static async Task<Results<Ok<MatchResponse>, ProblemHttpResult>> GetMatch(
