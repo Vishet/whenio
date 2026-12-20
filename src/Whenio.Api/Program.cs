@@ -9,6 +9,8 @@ using Whenio.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCorsPolicy(builder.Configuration);
+
 builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
     .AddProblemDetails();
@@ -26,6 +28,7 @@ builder.Services.AddOpenApi(options =>
 
 builder.Services.AddCarter();
 
+
 var app = builder.Build();
 
 if(app.Environment.IsDevelopment())
@@ -35,6 +38,7 @@ if(app.Environment.IsDevelopment())
     await app.SetupDatabase();
 }
 
+app.UseCorsPolicy();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapCarter();
