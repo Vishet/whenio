@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { DailyChallengeGame } from '@/components/DailyChallengeGame';
 
 export default function HomePage() {
   return (
@@ -10,7 +11,7 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center p-4 px-2 sm:px-12">
-        <Loading></Loading>
+        <DailyChallengeGame></DailyChallengeGame>
       </main>
     </div>
   );

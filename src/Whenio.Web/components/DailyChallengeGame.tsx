@@ -1,0 +1,106 @@
+'use client';
+
+import React from 'react';
+
+export function DailyChallengeGame() {
+  const seconds = 271;
+
+  const [guessSeconds, updateGuess] = React.useState(90);
+
+  return (
+    <div className="flex w-full flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div className="aspect-video w-full rounded-xl bg-zinc-950"></div>
+      <div className="relative mt-16 flex h-4 w-full items-center bg-zinc-950">
+        <TrailMarks seconds={seconds} className="absolute h-full w-full" />
+        <input
+          type="range"
+          className="timeline-slider z-10 -ml-2.25 h-full w-[calc(100%+1.25rem-2px)] shrink-0"
+          value={guessSeconds}
+          onChange={(e) => updateGuess(Number(e.target.value))}
+          min={0}
+          max={seconds}
+          step={1}
+        />
+      </div>
+      <div className="mt-16 flex justify-between border-b border-zinc-800 pb-6">
+        <div className="font flex h-16 w-24 items-center justify-center rounded-lg border-2 border-zinc-600">
+          <h2 className="font-mono text-xl font-semibold tracking-[0.25em]">
+            {getTimestamp(guessSeconds)}
+          </h2>
+        </div>
+        <div className="h-16 w-36 rounded-lg bg-zinc-950"></div>
+      </div>
+      <div className="h-8"></div>
+    </div>
+  );
+}
+
+interface TrailMarksProps extends React.ComponentPropsWithoutRef<'div'> {
+  seconds: number;
+}
+
+const TrailMarks = React.memo(function TrailMarks({ seconds, className }: TrailMarksProps) {
+  let fullSeconds = Math.floor(seconds / 10) * 10;
+  let relativeWidth = (fullSeconds / seconds) * 100;
+  let lastFullVisible = fullSeconds - Math.floor(seconds / 60) * 60 >= 30;
+  let lastSecondVisible = seconds - fullSeconds >= 5;
+  let marks = Math.floor(seconds / 10) + 1;
+
+  let lastMinuteIndex = Math.floor(seconds / 60) * 6 - Number(!lastFullVisible);
+  let lastSecondIndex = Math.floor(seconds / 10) - Number(!lastSecondVisible);
+
+  let innerLabelsVisible = seconds <= 840;
+  let secondLastLabelVisible = seconds <= 600 && innerLabelsVisible;
+
+  return (
+    <div className={className} style={{ pointerEvents: 'none' }}>
+      <div className="flex h-full w-full">
+        <div
+          className="flex h-full shrink-0 items-center justify-between"
+          style={{ width: `${relativeWidth.toFixed(2)}%` }}
+        >
+          {Array.from({ length: marks }).map((_, index) => {
+            if (index <= lastMinuteIndex && index % 6 === 0) {
+              return (
+                <span key={index} className="relative h-full w-0.5 bg-zinc-500">
+                  <label
+                    className="absolute top-4 left-1/2 text-[0.5rem] opacity-50 sm:text-xs"
+                    style={{
+                      transform: index !== 0 ? 'translateX(-50%)' : '',
+                      visibility:
+                        (innerLabelsVisible && index !== lastMinuteIndex) ||
+                        index === 0 ||
+                        (secondLastLabelVisible && index === lastMinuteIndex)
+                          ? 'visible'
+                          : 'hidden',
+                    }}
+                  >
+                    {Math.floor(index / 6)}:00
+                  </label>
+                </span>
+              );
+            }
+
+            if (index <= lastSecondIndex) {
+              return <span key={index} className="h-1/2 w-0.5 bg-zinc-500/50"></span>;
+            }
+
+            return <span key={index} className="invisible h-1/2 w-0.5 bg-zinc-500/50"></span>;
+          })}
+        </div>
+        <span className="absolute top-0 right-0 h-full w-0.5 bg-zinc-500">
+          <label className="absolute top-4 right-1/2 text-[0.5rem] opacity-50 sm:text-xs">
+            {getTimestamp(seconds)}
+          </label>
+        </span>
+      </div>
+    </div>
+  );
+});
+
+function getTimestamp(second: number) {
+  let minutes = Math.floor(second / 60);
+  let seconds = second - minutes * 60;
+
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}

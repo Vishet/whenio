@@ -3,6 +3,7 @@
 :root {
   --background: oklch(14.1% 0.005 285.823);
   --foreground: oklch(96.7% 0.001 286.375);
+  --accent: oklch(68.5% 0.169 237.323);
 }
 
 @theme inline {
@@ -16,4 +17,48 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.timeline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--accent);
+  cursor: grab;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklch, var(--foreground) 20%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  box-shadow: 0 0 20px 1px var(--accent);
+}
+
+.timeline-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 20px 2px var(--accent);
+}
+
+.timeline-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.25);
+  box-shadow: 0 0 20px 3px var(--accent);
+}
+
+.timeline-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--accent);
+  cursor: grab;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklch, var(--foreground) 20%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 0 20px 1px var(--accent);
 }
