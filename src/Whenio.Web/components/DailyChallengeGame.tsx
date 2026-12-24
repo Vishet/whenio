@@ -1,19 +1,67 @@
 'use client';
 
 import React from 'react';
+import { components } from '@/lib/api/schema';
+import Image from 'next/image';
+import { ErrorCard } from '@/components/ErrorCard';
+import { apiClient } from '@/lib/api/client';
 
-export function DailyChallengeGame() {
+type ChallengeResponse = components['schemas']['ChallengeResponse'];
+
+interface DailyChallengeGameProps {
+  challenge: ChallengeResponse;
+}
+
+const PLAYER_ID_KEY = 'playerId';
+
+function getPlayerId() {
+  const id = window.localStorage.getItem(PLAYER_ID_KEY);
+  if (id) return id;
+
+  const createdId = crypto.randomUUID();
+  window.localStorage.setItem(PLAYER_ID_KEY, createdId);
+  return createdId;
+}
+
+export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
   const seconds = 271;
 
   const [guessSeconds, updateGuess] = React.useState(90);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState(false);
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+
+    const playerId = getPlayerId();
+    const score = Math.floor(Math.random() * 100);
+
+    try {
+      const data = await apiClient.POST('/matches', { body: { playerId, score } });
+      console.log(data);
+      setSubmitting(false);
+    } catch {
+      setError(true);
+    }
   }
 
-  return (
+  return error ? (
+    <ErrorCard />
+  ) : (
     <div className="flex w-full flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-      <div className="aspect-video w-full rounded-xl bg-zinc-950"></div>
+      <div className="relative aspect-video w-full rounded-xl bg-zinc-950">
+        <Image
+          src={challenge.frameUrl}
+          alt={`Frame from ${challenge.title}`}
+          fill
+          unoptimized
+          preload
+          fetchPriority="high"
+          className="object-contain"
+        />
+      </div>
       <form onSubmit={handleSubmit}>
         <div className="relative mt-16 flex h-4 w-full items-center bg-zinc-950">
           <TrailMarks seconds={seconds} className="absolute h-full w-full" />
