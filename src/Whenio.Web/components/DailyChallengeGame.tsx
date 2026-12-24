@@ -5,6 +5,7 @@ import { components } from '@/lib/api/schema';
 import Image from 'next/image';
 import { ErrorCard } from '@/components/ErrorCard';
 import { apiClient } from '@/lib/api/client';
+import Error from 'next/error';
 
 type ChallengeResponse = components['schemas']['ChallengeResponse'];
 
@@ -29,6 +30,7 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
   const [guessSeconds, updateGuess] = React.useState(90);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState(false);
+  const [score, setScore] = React.useState<number | null>(null);
 
   async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,11 +47,13 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
     } catch {
       setError(true);
     }
+
+    setScore(score);
   }
 
-  return error ? (
-    <ErrorCard />
-  ) : (
+  if (error) return <ErrorCard />;
+
+  return (
     <div className="flex w-full flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
       <div className="relative aspect-video w-full rounded-xl bg-zinc-950">
         <Image
@@ -76,10 +80,18 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
           />
         </div>
         <div className="mt-16 flex justify-between border-b border-zinc-800 pb-6">
-          <div className="font flex h-16 w-24 items-center justify-center rounded-lg border-2 border-zinc-600">
-            <h2 className="font-mono text-xl font-semibold tracking-[0.25em]">
-              {getTimestamp(guessSeconds)}
-            </h2>
+          <div className="flex items-end gap-4">
+            <div className="font flex h-16 w-24 items-center justify-center rounded-lg border-2 border-zinc-600">
+              <h2 className="font-mono text-xl font-semibold tracking-[0.25em]">
+                {getTimestamp(guessSeconds)}
+              </h2>
+            </div>
+            <span
+              className="text-center font-semibold text-emerald-400"
+              style={{ visibility: score ? 'visible' : 'hidden' }}
+            >
+              {score} / 100
+            </span>
           </div>
           <button
             type="submit"
