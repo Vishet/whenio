@@ -7,30 +7,41 @@ export function DailyChallengeGame() {
 
   const [guessSeconds, updateGuess] = React.useState(90);
 
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+  }
+
   return (
     <div className="flex w-full flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
       <div className="aspect-video w-full rounded-xl bg-zinc-950"></div>
-      <div className="relative mt-16 flex h-4 w-full items-center bg-zinc-950">
-        <TrailMarks seconds={seconds} className="absolute h-full w-full" />
-        <input
-          type="range"
-          className="timeline-slider z-10 -ml-2.25 h-full w-[calc(100%+1.25rem-2px)] shrink-0"
-          value={guessSeconds}
-          onChange={(e) => updateGuess(Number(e.target.value))}
-          min={0}
-          max={seconds}
-          step={1}
-        />
-      </div>
-      <div className="mt-16 flex justify-between border-b border-zinc-800 pb-6">
-        <div className="font flex h-16 w-24 items-center justify-center rounded-lg border-2 border-zinc-600">
-          <h2 className="font-mono text-xl font-semibold tracking-[0.25em]">
-            {getTimestamp(guessSeconds)}
-          </h2>
+      <form onSubmit={handleSubmit}>
+        <div className="relative mt-16 flex h-4 w-full items-center bg-zinc-950">
+          <TrailMarks seconds={seconds} className="absolute h-full w-full" />
+          <input
+            type="range"
+            className="timeline-slider z-10 -ml-2.25 h-full w-[calc(100%+1.25rem-2px)] shrink-0"
+            value={guessSeconds}
+            onChange={(e) => updateGuess(Number(e.target.value))}
+            min={0}
+            max={seconds}
+            step={1}
+          />
         </div>
-        <div className="h-16 w-36 rounded-lg bg-zinc-950"></div>
-      </div>
-      <div className="h-8"></div>
+        <div className="mt-16 flex justify-between border-b border-zinc-800 pb-6">
+          <div className="font flex h-16 w-24 items-center justify-center rounded-lg border-2 border-zinc-600">
+            <h2 className="font-mono text-xl font-semibold tracking-[0.25em]">
+              {getTimestamp(guessSeconds)}
+            </h2>
+          </div>
+          <button
+            type="submit"
+            className="flex h-16 w-36 cursor-pointer items-center justify-center rounded-lg bg-sky-700 text-[1.5rem] font-bold tracking-wider text-zinc-950 hover:bg-sky-800 hover:text-zinc-400 active:text-zinc-900"
+          >
+            GUESS ▶
+          </button>
+        </div>
+        <div className="h-8"></div>
+      </form>
     </div>
   );
 }
@@ -103,4 +114,10 @@ function getTimestamp(second: number) {
   let seconds = second - minutes * 60;
 
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function getSecondsFromTimestamp(timestamp: string) {
+  const [minutes, seconds] = timestamp.split(':').map(Number);
+
+  return minutes * 60 + seconds;
 }
