@@ -18,7 +18,6 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Estilização customizada da timeline (input type="range") */
 .timeline-slider {
   -webkit-appearance: none;
   appearance: none;
