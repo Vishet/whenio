@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Whenio',
-  description: "Guess the timestamp of a random frame from today's clip.",
+  title: 'Whenio — Daily Frame Timestamp Challenge',
+  description: "Guess the exact timestamp of a random frame from today's clip.",
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -23,7 +23,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col bg-[#0b0d11] text-zinc-100 selection:bg-amber-500/30 selection:text-amber-200">
+        {children}
+      </body>
     </html>
   );
 }

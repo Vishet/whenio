@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-import ts from 'typescript';
 
 const nextConfig: NextConfig = {
   /* config options here */
