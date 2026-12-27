@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { DailyChallengeGame } from '@/components/DailyChallengeGame';
 import { DailyChallengeLoader } from '@/components/DailyChallengeLoader';
 
 export default function HomePage() {
