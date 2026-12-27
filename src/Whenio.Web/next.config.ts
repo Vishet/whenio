@@ -8,13 +8,13 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
     remotePatterns: [
       {
-        protocol: 'https',
+        protocol: 'http',
         hostname: '127.0.0.1',
         port: '10000',
         pathname: '/devstoreaccount1/**',
       },
       {
-        protocol: 'http',
+        protocol: 'https',
         hostname: '*.blob.core.windows.net',
       },
     ],
