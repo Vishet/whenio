@@ -1,23 +1,81 @@
 name: CI
+
 on:
   pull_request:
     branches: [main]
 
-permissions: 
+permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  dotnet: 
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - name: Check changed files
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: 'some-with-excludes'
+          filters: |
+            api:
+              - '.github/workflows/ci.yml'
+              - 'Whenio.slnx'
+              - 'tests/**'
+              - 'src/**'
+              - '!src/Whenio.Web/**'
+            web:
+              - '.github/workflows/ci.yml'
+              - 'src/Whenio.Web/**'
+
+  dotnet:
     name: .NET
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      
+
       - name: Build
         run: dotnet build Whenio.slnx
-        
+
       - name: Test
         run: dotnet test Whenio.slnx --no-build --verbosity normal
+
+  web:
+    name: Web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Whenio.Web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/Whenio.Web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:5068
+        run: npm run build
