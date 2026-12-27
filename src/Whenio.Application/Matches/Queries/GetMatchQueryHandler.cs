@@ -14,9 +14,17 @@ internal sealed class GetMatchQueryHandler(IAppDbContext dbContext)
     public async Task<Result<MatchResponse>> HandleAsync(
         GetMatchQuery query, CancellationToken cancellationToken = default)
     {
-        var match = await dbContext.Matches
-            .Where(m => m.Id == query.MatchId)
-            .Select(m => new MatchResponse(m.Id, m.PlayerId, m.Score))
+        var match = await (
+            from m in dbContext.Matches
+            join c in dbContext.Challenges on m.ChallengeId equals c.Id
+            where m.Id == query.MatchId
+            select new MatchResponse(
+                m.Id,
+                m.PlayerId,
+                m.ChallengeId,
+                m.GuessedSecond,
+                m.Score,
+                c.FrameSecond))
             .FirstOrDefaultAsync(cancellationToken);
 
         if (match is null)

@@ -29,7 +29,8 @@ internal sealed class GetDailyChallengeQueryHandler(
             challenge.Id,
             challenge.Title,
             challenge.Daily,
-            frameUrl);
+            frameUrl,
+            challenge.DurationSeconds);
 
         return Result.Ok(response);
     }

@@ -33,6 +33,10 @@ namespace Whenio.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("daily");
 
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_seconds");
+
                     b.Property<Guid>("FrameId")
                         .HasColumnType("uuid")
                         .HasColumnName("frame_id");
@@ -58,6 +62,14 @@ namespace Whenio.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid>("ChallengeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("challenge_id");
+
+                    b.Property<int>("GuessedSecond")
+                        .HasColumnType("integer")
+                        .HasColumnName("guessed_second");
+
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
                         .HasColumnName("player_id");
@@ -69,7 +81,24 @@ namespace Whenio.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_matches");
 
+                    b.HasIndex("ChallengeId")
+                        .HasDatabaseName("ix_matches_challenge_id");
+
+                    b.HasIndex("PlayerId", "ChallengeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_matches_player_id_challenge_id");
+
                     b.ToTable("matches", "game");
+                });
+
+            modelBuilder.Entity("Whenio.Domain.Matches.Match", b =>
+                {
+                    b.HasOne("Whenio.Domain.Challenges.Challenge", null)
+                        .WithMany()
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_matches_challenges_challenge_id");
                 });
 #pragma warning restore 612, 618
         }

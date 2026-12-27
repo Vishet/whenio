@@ -36,10 +36,11 @@ public sealed class GetDailyChallengeQueryHandlerTests
     {
         // Arrange
         var challenge = Challenge.Create(
-            "Daily Challenge", 
-            true, 
+            "Daily Challenge",
+            true,
             Guid.NewGuid(),
-            30).Value;
+            30,
+            300).Value;
         var challenges = new List<Challenge> { challenge }.BuildMockDbSet();
         
         var dbContext = Substitute.For<IAppDbContext>();
@@ -61,5 +62,6 @@ public sealed class GetDailyChallengeQueryHandlerTests
         response.Title.ShouldBe(challenge.Title);
         response.Daily.ShouldBe(challenge.Daily);
         response.FrameUrl.ShouldBe("https://example.com/frame.jpg");
+        response.DurationSeconds.ShouldBe(challenge.DurationSeconds);
     }
 }

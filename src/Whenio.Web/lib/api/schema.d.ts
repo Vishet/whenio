@@ -62,18 +62,22 @@ export interface components {
             title: string;
             daily: boolean;
             frameUrl: string;
-        };
-        CreateCommandResponse: {
-            /** Format: uuid */
-            id: string;
+            /** Format: int32 */
+            durationSeconds: number | string;
         };
         MatchResponse: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
             playerId: string;
+            /** Format: uuid */
+            challengeId: string;
+            /** Format: int32 */
+            guessedSecond: number | string;
             /** Format: int32 */
             score: number | string;
+            /** Format: int32 */
+            targetSecond: number | string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -86,8 +90,10 @@ export interface components {
         RegisterMatchCommand: {
             /** Format: uuid */
             playerId: string;
+            /** Format: uuid */
+            challengeId: string;
             /** Format: int32 */
-            score: number | string;
+            guessedSecond: number | string;
         };
     };
     responses: never;
@@ -197,11 +203,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateCommandResponse"];
+                    "application/json": components["schemas"]["MatchResponse"];
                 };
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

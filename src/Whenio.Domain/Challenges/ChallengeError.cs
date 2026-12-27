@@ -15,8 +15,13 @@ public sealed class ChallengeError : Error
         "Challenge.InvalidTitle",
         ErrorType.Validation);
     
+    public static readonly ChallengeError InvalidDurationSeconds = new(
+        "Duration seconds must be greater than 0",
+        "Challenge.InvalidDurationSeconds",
+        ErrorType.Validation);
+
     public static readonly ChallengeError InvalidFrameSecond = new(
-        "Frame second must be greater than or equal to 0",
+        "Frame second must be between 0 and the challenge duration",
         "Challenge.InvalidFrameSecond",
         ErrorType.Validation);
 }

@@ -1,6 +1,5 @@
 using Carter;
 using Microsoft.AspNetCore.Http.HttpResults;
-using SharedKernel.Application.DTOs;
 using SharedKernel.Application.Messaging;
 using Whenio.Api.Extensions;
 using Whenio.Application.Matches.Commands;
@@ -22,7 +21,9 @@ public sealed class MatchModule : ICarterModule
 
         group.MapPost("/", RegisterMatch)
             .WithName(nameof(RegisterMatch))
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
     
     private static async Task<Results<Ok<MatchResponse>, ProblemHttpResult>> GetMatch(
@@ -43,9 +44,9 @@ public sealed class MatchModule : ICarterModule
     }
     
     private static async Task<Results<
-        CreatedAtRoute<CreateCommandResponse>, ProblemHttpResult>> RegisterMatch(
+        CreatedAtRoute<MatchResponse>, ProblemHttpResult>> RegisterMatch(
             RegisterMatchCommand command,
-            ICommandHandler<RegisterMatchCommand, CreateCommandResponse> handler)
+            ICommandHandler<RegisterMatchCommand, MatchResponse> handler)
     {
         var result = await handler.HandleAsync(command);
         
