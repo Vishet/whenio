@@ -14,15 +14,14 @@ interface DailyChallengeGameProps {
 interface SubmittedResult {
   matchId: string;
   guessedSeconds: number;
+  targetSeconds: number;
   score: number;
 }
 
-const MAX_DURATION_SECONDS = 300; // 05:00
-const MOCK_TARGET_SECONDS = 102; // 01:42
 const PLAYER_ID_STORAGE_KEY = 'whenio_player_id';
 
-function clampSeconds(value: number): number {
-  return Math.max(0, Math.min(MAX_DURATION_SECONDS, Math.round(value)));
+function clampSeconds(value: number, maxSeconds: number): number {
+  return Math.max(0, Math.min(maxSeconds, Math.round(value)));
 }
 
 function formatTime(totalSeconds: number): string {
@@ -31,7 +30,7 @@ function formatTime(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function parseTimeInput(raw: string): number | null {
+function parseTimeInput(raw: string, maxSeconds: number): number | null {
   const cleaned = raw.trim();
   const match = cleaned.match(/^(\d{1,2}):(\d{1,2})$/);
   if (!match) return null;
@@ -40,7 +39,15 @@ function parseTimeInput(raw: string): number | null {
   const secs = Number(match[2]);
   if (Number.isNaN(mins) || Number.isNaN(secs) || secs > 59) return null;
 
-  return clampSeconds(mins * 60 + secs);
+  return clampSeconds(mins * 60 + secs, maxSeconds);
+}
+
+function buildTimelineLabels(durationSeconds: number): number[] {
+  const steps = Math.min(5, Math.max(1, durationSeconds));
+  const labels = Array.from({ length: steps + 1 }, (_, index) =>
+    Math.round((durationSeconds * index) / steps),
+  );
+  return Array.from(new Set(labels));
 }
 
 function getOrCreatePlayerId(): string {
@@ -52,31 +59,36 @@ function getOrCreatePlayerId(): string {
   return created;
 }
 
-function calculateProvisionalScore(guessSeconds: number): number {
-  const diff = Math.abs(guessSeconds - MOCK_TARGET_SECONDS);
-  return Math.max(0, Math.min(100, Math.round(100 - diff * 1.2)));
+function formatDifference(guessedSeconds: number, targetSeconds: number): string {
+  const diff = Math.abs(guessedSeconds - targetSeconds);
+  if (diff === 0) return 'Exact match!';
+  return `${diff}s off`;
 }
 
 const FINE_TUNE_STEPS = [-5, -1, 1, 5] as const;
-const TIMELINE_LABELS = [0, 60, 120, 180, 240, 300] as const;
 
 export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
-  const [guessSeconds, setGuessSeconds] = useState<number>(90); // 01:30
-  const [timeInput, setTimeInput] = useState<string>(formatTime(90));
+  const durationSeconds = Number(challenge.durationSeconds);
+  const initialGuess = Math.floor(durationSeconds / 2);
+  const timelineLabels = buildTimelineLabels(durationSeconds);
+
+  const [guessSeconds, setGuessSeconds] = useState<number>(initialGuess);
+  const [timeInput, setTimeInput] = useState<string>(formatTime(initialGuess));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<SubmittedResult | null>(null);
 
-  const progressPercent = (guessSeconds / MAX_DURATION_SECONDS) * 100;
+  const progressPercent = durationSeconds > 0 ? (guessSeconds / durationSeconds) * 100 : 0;
 
   function updateGuess(nextSeconds: number) {
-    const clamped = clampSeconds(nextSeconds);
+    const clamped = clampSeconds(nextSeconds, durationSeconds);
     setGuessSeconds(clamped);
     setTimeInput(formatTime(clamped));
   }
 
   function handleTimeInputBlur() {
-    const parsed = parseTimeInput(timeInput);
+    const parsed = parseTimeInput(timeInput, durationSeconds);
     if (parsed !== null) {
       updateGuess(parsed);
     } else {
@@ -86,9 +98,9 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || alreadySubmitted) return;
 
-    const parsed = parseTimeInput(timeInput);
+    const parsed = parseTimeInput(timeInput, durationSeconds);
     const finalSeconds = parsed !== null ? parsed : guessSeconds;
     if (parsed !== null) {
       updateGuess(parsed);
@@ -98,25 +110,31 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
     setErrorMessage(null);
 
     const playerId = getOrCreatePlayerId();
-    const score = calculateProvisionalScore(finalSeconds);
 
     try {
-      const { data, error } = await apiClient.POST('/matches', {
+      const { data, error, response } = await apiClient.POST('/matches', {
         body: {
           playerId,
-          score,
+          challengeId: challenge.id,
+          guessedSecond: finalSeconds,
         },
       });
 
       if (error || !data) {
-        setErrorMessage(error?.detail ?? error?.title ?? 'Failed to submit your guess.');
+        if (response.status === 409) {
+          setAlreadySubmitted(true);
+          setErrorMessage('You have already submitted your attempt for this challenge.');
+        } else {
+          setErrorMessage(error?.detail ?? error?.title ?? 'Failed to submit your guess.');
+        }
         return;
       }
 
       setResult({
         matchId: data.id,
-        guessedSeconds: finalSeconds,
-        score,
+        guessedSeconds: Number(data.guessedSecond),
+        targetSeconds: Number(data.targetSecond),
+        score: Number(data.score),
       });
     } catch {
       setErrorMessage('Network error while sending your guess to the API.');
@@ -153,7 +171,7 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
 
       {result ? (
         <div className="mt-7 rounded-xl border border-amber-500/25 bg-amber-500/5 p-6">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3">
             <div>
               <p className="font-mono text-xs tracking-widest text-amber-400 uppercase">
                 Match Registered
@@ -162,21 +180,28 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
                 {result.score}
                 <span className="text-base font-normal text-zinc-400"> / 100 pts</span>
               </p>
-              <p className="mt-1 text-sm text-zinc-400">
+            </div>
+
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-400">
+              <p>
                 Your guess:{' '}
-                <span className="font-mono text-zinc-200">{formatTime(result.guessedSeconds)}</span>{' '}
-                · Match ID:{' '}
-                <span className="font-mono text-xs text-zinc-500">{result.matchId}</span>
+                <span className="font-mono text-zinc-200">{formatTime(result.guessedSeconds)}</span>
+              </p>
+              <p>
+                Actual timestamp:{' '}
+                <span className="font-mono text-amber-400">
+                  {formatTime(result.targetSeconds)}
+                </span>
+              </p>
+              <p className="font-mono text-zinc-300">
+                {formatDifference(result.guessedSeconds, result.targetSeconds)}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setResult(null)}
-              className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 font-mono text-xs tracking-wider text-zinc-200 uppercase transition hover:border-zinc-500 hover:bg-zinc-800"
-            >
-              Try Again
-            </button>
+            <p className="text-xs text-zinc-500">
+              One attempt per challenge. Match ID:{' '}
+              <span className="font-mono">{result.matchId}</span>
+            </p>
           </div>
         </div>
       ) : (
@@ -198,16 +223,17 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
                 type="range"
                 aria-label="Guess timestamp in seconds"
                 min={0}
-                max={MAX_DURATION_SECONDS}
+                max={durationSeconds}
                 step={1}
                 value={guessSeconds}
                 onChange={(e) => updateGuess(Number(e.target.value))}
-                className="timeline-slider absolute inset-0 h-full w-full cursor-pointer"
+                disabled={alreadySubmitted}
+                className="timeline-slider absolute inset-0 h-full w-full cursor-pointer disabled:cursor-not-allowed"
               />
             </div>
 
             <div className="mt-2 flex justify-between font-mono text-[11px] text-zinc-500">
-              {TIMELINE_LABELS.map((sec) => (
+              {timelineLabels.map((sec) => (
                 <span key={sec}>{formatTime(sec)}</span>
               ))}
             </div>
@@ -230,8 +256,9 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
                   value={timeInput}
                   onChange={(e) => setTimeInput(e.target.value)}
                   onBlur={handleTimeInputBlur}
-                  placeholder="01:42"
-                  className="w-24 rounded-lg border border-amber-500/50 bg-[#0b0d11] px-3 py-2 text-center font-mono text-lg font-semibold tracking-wider text-zinc-100 transition outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20"
+                  disabled={alreadySubmitted}
+                  placeholder={formatTime(initialGuess)}
+                  className="w-24 rounded-lg border border-amber-500/50 bg-[#0b0d11] px-3 py-2 text-center font-mono text-lg font-semibold tracking-wider text-zinc-100 transition outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 disabled:opacity-50"
                 />
 
                 <div className="flex items-center gap-1.5">
@@ -240,7 +267,8 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
                       key={step}
                       type="button"
                       onClick={() => updateGuess(guessSeconds + step)}
-                      className="cursor-pointer rounded-lg border border-zinc-800 bg-[#0b0d11] px-2.5 py-2 font-mono text-xs text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white active:scale-95"
+                      disabled={alreadySubmitted}
+                      className="cursor-pointer rounded-lg border border-zinc-800 bg-[#0b0d11] px-2.5 py-2 font-mono text-xs text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {step > 0 ? `+${step}s` : `${step}s`}
                     </button>
@@ -251,10 +279,10 @@ export function DailyChallengeGame({ challenge }: DailyChallengeGameProps) {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || alreadySubmitted}
               className="cursor-pointer rounded-lg bg-amber-500 px-6 py-3 font-mono text-xs font-bold tracking-widest text-zinc-950 uppercase transition hover:bg-amber-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Guess ▶'}
+              {isSubmitting ? 'Submitting...' : alreadySubmitted ? 'Submitted' : 'Submit Guess ▶'}
             </button>
           </div>
 
