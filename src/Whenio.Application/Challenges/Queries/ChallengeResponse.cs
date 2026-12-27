@@ -4,4 +4,5 @@ public sealed record ChallengeResponse(
     Guid Id,
     string Title,
     bool Daily,
-    string FrameUrl);
+    string FrameUrl,
+    int DurationSeconds);

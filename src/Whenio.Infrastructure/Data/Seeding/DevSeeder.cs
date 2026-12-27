@@ -36,7 +36,8 @@ public class DevSeeder(
                 "Daily Challenge",
                 true,
                 fileId,
-                30).Value;
+                30,
+                300).Value;
 
             dbContext.Challenges.Add(challenge);
             await dbContext.SaveChangesAsync();

@@ -11,11 +11,15 @@ internal sealed class RegisterMatchCommandValidator : AbstractValidator<Register
         RuleFor(m => m.PlayerId)
             .NotEmpty()
             .WithMissingFieldError();
-        
-        RuleFor(m => m.Score)
+
+        RuleFor(m => m.ChallengeId)
+            .NotEmpty()
+            .WithMissingFieldError();
+
+        RuleFor(m => m.GuessedSecond)
             .NotNull()
             .WithMissingFieldError()
-            .InclusiveBetween(0, 100)
-            .WithError(MatchError.InvalidScore);
+            .GreaterThanOrEqualTo(0)
+            .WithError(MatchError.InvalidGuessedSecond);
     }
 }

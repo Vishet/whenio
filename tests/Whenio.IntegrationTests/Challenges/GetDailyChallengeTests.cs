@@ -18,5 +18,6 @@ public sealed class GetDailyChallengeTests(IntegrationTestWebAppFactory factory)
         response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
         var challengeResponse = await response.Content.ReadFromJsonAsync<ChallengeResponse>();
         challengeResponse.ShouldNotBeNull();
+        challengeResponse.DurationSeconds.ShouldBeGreaterThan(0);
     }
 }
