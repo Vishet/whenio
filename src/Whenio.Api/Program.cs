@@ -19,6 +19,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 builder.Services.AddCorsPolicy(builder.Configuration);
+builder.Services.AddApiHealthChecks();
 
 builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
@@ -52,6 +53,7 @@ if(app.Environment.IsDevelopment())
 app.UseCorsPolicy();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.MapApiHealthChecks();
 app.MapCarter();
 
 app.Run();
