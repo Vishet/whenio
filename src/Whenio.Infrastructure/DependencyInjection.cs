@@ -16,9 +16,16 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var databaseConnectionString = configuration.GetConnectionString("Database");
+        if (string.IsNullOrWhiteSpace(databaseConnectionString))
+        {
+            throw new InvalidOperationException(
+                "Database connection string is not configured.");
+        }
+
         services.AddDbContext<AppDbContext>(options =>
             options
-                .UseNpgsql(configuration.GetConnectionString("Database"))
+                .UseNpgsql(databaseConnectionString)
                 .UseSnakeCaseNamingConvention());
         
         services.AddScoped<IAppDbContext, AppDbContext>();
@@ -27,10 +34,14 @@ public static class DependencyInjection
             configuration.GetSection(StorageOptions.SectionName));
 
         services.AddSingleton<IBlobService, BlobService>();
-        services.AddSingleton(_ => new BlobServiceClient(
-            configuration.GetConnectionString("BlobStorage") 
-            ?? throw new InvalidOperationException(
-                "Blob storage connection string is not configured.")));
+        var blobConnectionString = configuration.GetConnectionString("BlobStorage");
+        if (string.IsNullOrWhiteSpace(blobConnectionString))
+        {
+            throw new InvalidOperationException(
+                "Blob storage connection string is not configured.");
+        }
+
+        services.AddSingleton(_ => new BlobServiceClient(blobConnectionString));
 
         services.AddScoped<DevSeeder>();
         
