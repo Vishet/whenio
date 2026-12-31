@@ -8,14 +8,24 @@ public static class CorsExtensions
         this IServiceCollection services, 
         IConfiguration configuration)
     {
-        var corsOptions = configuration.GetSection("Cors").Get<CorsOptions>()
+        var corsOptions = configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>()
             ?? throw new InvalidOperationException("Cors configuration section is missing.");
+
+        var allowedOrigins = corsOptions.AllowedOrigins
+            .Where(origin => !string.IsNullOrWhiteSpace(origin))
+            .Select(origin => origin.TrimEnd('/'))
+            .ToArray();
+
+        if (allowedOrigins.Length == 0)
+        {
+            throw new InvalidOperationException("Cors:AllowedOrigins must contain at least one origin.");
+        }
 
         services.AddCors(options =>
         {
             options.AddPolicy(CorsOptions.PolicyName, builder =>
             {
-                builder.WithOrigins(corsOptions.AllowedOrigins)
+                builder.WithOrigins(allowedOrigins)
                     .AllowAnyHeader()
                     .AllowAnyMethod();
             });

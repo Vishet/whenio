@@ -28,6 +28,8 @@ jobs:
           filters: |
             api:
               - '.github/workflows/ci.yml'
+              - 'Dockerfile'
+              - '.dockerignore'
               - 'Whenio.slnx'
               - 'tests/**'
               - 'src/**'
@@ -52,6 +54,9 @@ jobs:
 
       - name: Test
         run: dotnet test Whenio.slnx --no-build --verbosity normal
+
+      - name: Build Docker image
+        run: docker build -t whenio-api:ci .
 
   web:
     name: Web

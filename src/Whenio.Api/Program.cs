@@ -1,4 +1,5 @@
 using Carter;
+using Microsoft.AspNetCore.HttpOverrides;
 using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Scalar.AspNetCore;
 using SharedKernel.Application;
@@ -9,7 +10,16 @@ using Whenio.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddCorsPolicy(builder.Configuration);
+builder.Services.AddApiHealthChecks();
 
 builder.Services
     .AddExceptionHandler<GlobalExceptionHandler>()
@@ -31,6 +41,8 @@ builder.Services.AddCarter();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if(app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -41,6 +53,7 @@ if(app.Environment.IsDevelopment())
 app.UseCorsPolicy();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.MapApiHealthChecks();
 app.MapCarter();
 
 app.Run();
